@@ -1,0 +1,18 @@
+# Сценарий 0: базовый. Все сервисы, параллельно, без кэша.
+name: baseline
+on:
+  push:
+    branches: [bench]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, paymentservice, productcatalogservice, recommendationservice, shippingservice, loadgenerator]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (no cache)
+        run: |
+          if [ -f src/${{ matrix.service }}/Dockerfile ]; then ctx=src/${{ matrix.service }}; else ctx=src/${{ matrix.service }}/src; fi
+          docker build --no-cache -t ${{ matrix.service }}:bench "$ctx"
